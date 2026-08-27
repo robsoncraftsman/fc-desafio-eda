@@ -23,6 +23,30 @@ services:
     volumes:
       - .docker/mysql/wallet-core:/var/lib/mysql
 
+  balances:
+    build: balances/.
+    container_name: fc-eda-balances
+    depends_on:
+      - mysql-balances
+    platform: linux/amd64
+    volumes:
+      - ./balances:/app
+    ports:
+      - 3003:3003
+
+  mysql-balances:
+    image: mysql:9.7.2
+    container_name: fc-eda-mysql-balances
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: balances
+      MYSQL_PASSWORD: root
+    ports:
+      - 3316:3306
+    volumes:
+      - .docker/mysql/balances:/var/lib/mysql
+
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.13
     hostname: zookeeper
