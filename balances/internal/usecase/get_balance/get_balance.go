@@ -7,7 +7,7 @@ import (
 )
 
 type GetBalanceInputDTO struct {
-	AccountID string `json:"account_id"`
+	AccountID string
 }
 
 type GetBalanceOutputDTO struct {
@@ -30,6 +30,9 @@ func (uc *GetBalanceUseCase) Execute(input GetBalanceInputDTO) (*GetBalanceOutpu
 	balance, err := uc.BalanceGateway.Get(input.AccountID)
 	if err != nil {
 		return nil, err
+	}
+	if (balance == nil) {
+		return nil, nil
 	}
 	output := &GetBalanceOutputDTO{
 		AccountID: balance.AccountID,

@@ -2,6 +2,7 @@ package database
 
 import (
 	"database/sql"
+	"errors"
 
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/entity"
 )
@@ -18,20 +19,24 @@ func NewBalanceDB(db *sql.DB) *BalanceDB {
 
 func (c *BalanceDB) Get(id string) (*entity.Balance, error) {
     Balance := &entity.Balance{}
-    stmt, err := c.DB.Prepare("SELECT account_id, amount, updated_at FROM Balances WHERE account_id = ?")
+    stmt, err := c.DB.Prepare("SELECT account_id, amount, updated_at FROM balances WHERE account_id = ?")
     if err != nil {
         return nil, err
     }
     defer stmt.Close()
     row := stmt.QueryRow(id)
-    if err := row.Scan(&Balance.AccountID, &Balance.Amount, &Balance.UpdatedAt); err != nil {
+    err = row.Scan(&Balance.AccountID, &Balance.Amount, &Balance.UpdatedAt);
+    if (err != nil) {
+        if (errors.Is(err, sql.ErrNoRows)) {
+            return nil, nil
+        }
         return nil, err
     }
     return Balance, nil
 }
 
 func (c *BalanceDB) Save(Balance *entity.Balance) error {
-    stmt, err := c.DB.Prepare("UPDATE Balances set amount = ?, updated_at = ? WHERE account_id = ?")
+    stmt, err := c.DB.Prepare("UPDATE balances set amount = ?, updated_at = ? WHERE account_id = ?")
     if err != nil {
         return err
     }
@@ -45,7 +50,7 @@ func (c *BalanceDB) Save(Balance *entity.Balance) error {
 		return err
 	}
 	if (rowsAffected == 0) {
-		stmtInsert, err := c.DB.Prepare("INSERT INTO Balances (account_id, amount, updated_at) VALUES (?, ?, ?)")
+		stmtInsert, err := c.DB.Prepare("INSERT INTO balances (account_id, amount, updated_at) VALUES (?, ?, ?)")
 		if err != nil {
 			return err
 		}

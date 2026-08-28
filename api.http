@@ -1,4 +1,4 @@
-# Criar uma transação no serviço Wallet Core
+### Criar uma transação no serviço Wallet Core
 
 POST http://localhost:8080/transactions HTTP/1.1
 Content-Type: application/json
@@ -8,3 +8,6 @@ Content-Type: application/json
     "account_id_to": "2e22726b-cb0c-4047-adec-f4e5343e7246",
     "amount": 10
 }
+
+### Buscar o saldo de uma conta
+GET http://localhost:3003/balances/11b76b4b-8e93-4e81-96e7-d50823d1d776 HTTP/1.1

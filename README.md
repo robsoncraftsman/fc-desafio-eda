@@ -19,3 +19,9 @@ https://plataforma.fullcycle.com.br/
 > docker container exec -it fc-eda-mysql-wallet-core bash -c 'mysql -u root -p wallet'
 
 Senha "root"
+
+## Para acessar o MySQL do Balances
+
+> docker container exec -it fc-eda-mysql-balances bash -c 'mysql -u root -p balances'
+
+Senha "root"

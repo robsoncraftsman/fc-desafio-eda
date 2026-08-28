@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com.br/devfullcycle/fc-desafio-eda-balances/pkg/kafka/events"
+	"github.com.br/devfullcycle/fc-desafio-eda-balances/pkg/events"
 	ckafka "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 )
 
@@ -71,5 +71,8 @@ func (c *KafkaConsumer) Listen() {
 }
 
 func (c *KafkaConsumer) processMessage(msg *ckafka.Message) {
-	c.eventHandler.Handle(string(msg.Value))
+	err := c.eventHandler.Handle(string(msg.Value))
+	if (err != nil) {
+		fmt.Printf("Error processing message: %v \n", err)
+	}
 }

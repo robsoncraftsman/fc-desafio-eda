@@ -15,8 +15,9 @@ services:
     container_name: fc-eda-mysql-wallet-core
     platform: linux/amd64
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_TCP_PORT: 3306
       MYSQL_DATABASE: wallet
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_PASSWORD: root
     ports:
       - 3306:3306
@@ -39,11 +40,12 @@ services:
     container_name: fc-eda-mysql-balances
     platform: linux/amd64
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_TCP_PORT: 3307
       MYSQL_DATABASE: balances
+      MYSQL_ROOT_PASSWORD: root
       MYSQL_PASSWORD: root
     ports:
-      - 3316:3306
+      - 3307:3307
     volumes:
       - .docker/mysql/balances:/var/lib/mysql
 

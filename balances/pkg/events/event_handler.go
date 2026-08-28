@@ -1,5 +1,5 @@
 package events
 
 type EventHandler interface {
-	Handle(msg string)
+	Handle(msg string) (error)
 }

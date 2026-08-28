@@ -11,10 +11,10 @@ import (
 
 func TestGetBalanceUseCase_Execute(t *testing.T) {
 	balance := entity.NewBalance("00706b68-01f8-4738-b368-9a332ba30fc2", 350);
-	balanceMock := &mocks.BalanceGatewayMock{}
-	balanceMock.On("Get", balance.AccountID).Return(balance, nil)
+	balanceGatewayMock := &mocks.BalanceGatewayMock{}
+	balanceGatewayMock.On("Get", balance.AccountID).Return(balance, nil)
 	
-	uc := NewGetBalanceUseCase(balanceMock)
+	uc := NewGetBalanceUseCase(balanceGatewayMock)
 	inputDto := GetBalanceInputDTO{
 		AccountID: balance.AccountID,
 	}
@@ -23,8 +23,8 @@ func TestGetBalanceUseCase_Execute(t *testing.T) {
 	assert.Equal(t, "00706b68-01f8-4738-b368-9a332ba30fc2", output.AccountID)
 	assert.Equal(t, 350.0, output.Amount)
 	
-	balanceMock.AssertExpectations(t)
-	balanceMock.AssertNumberOfCalls(t, "Get", 1)
+	balanceGatewayMock.AssertExpectations(t)
+	balanceGatewayMock.AssertNumberOfCalls(t, "Get", 1)
 }
 
 
