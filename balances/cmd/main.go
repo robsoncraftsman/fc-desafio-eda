@@ -5,11 +5,12 @@ import (
 	"fmt"
 
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/database"
-	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/event/consumer"
+	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/event/handler"
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/usecase/get_balance"
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/web"
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/web/webserver"
-	
+	"github.com.br/devfullcycle/fc-desafio-eda-balances/pkg/kafka"
+
 	ckafka "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	_ "github.com/go-sql-driver/mysql"
 )
@@ -29,8 +30,10 @@ func main() {
 		"group.id":          "wallet",
 	}
 
-	updateBalanceKafkaConsumer := consumer.NewUpdateBalanceKafkaConsumer(&configMap, []string{"balances"})
-	go updateBalanceKafkaConsumer.Listen()
+	balanceUpdatedEventHandler := handler.NewBalanceUpdatedEventHandler()
+
+	balancesConsumer := kafka.NewKafkaConsumer(&configMap, []string{"balances"}, *balanceUpdatedEventHandler)
+	go balancesConsumer.Listen()
 
 	balanceDb := database.NewBalanceDB(db)
 

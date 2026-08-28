@@ -1,32 +1,34 @@
-package consumer
+package kafka
 
 import (
 	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
+	"github.com.br/devfullcycle/fc-desafio-eda-balances/pkg/kafka/events"
 	ckafka "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 )
 
-type UpdateBalanceKafkaConsumer struct {
+type KafkaConsumer struct {
 	consumer *ckafka.Consumer
+	eventHandler events.EventHandler
 }
 
-func NewUpdateBalanceKafkaConsumer(configMap *ckafka.ConfigMap, topics []string) *UpdateBalanceKafkaConsumer {
+func NewKafkaConsumer(configMap *ckafka.ConfigMap, topics []string, handler events.EventHandler) *KafkaConsumer {
 	ckafkaConsumer, err := ckafka.NewConsumer(configMap)
 	if err != nil {
 		fmt.Println(err)
 	}
 	ckafkaConsumer.SubscribeTopics(topics, nil)
 
-	return &UpdateBalanceKafkaConsumer{
+	return &KafkaConsumer{
 		consumer: ckafkaConsumer,
+		eventHandler: handler,
 	}
 }
 
-func (h *UpdateBalanceKafkaConsumer) Listen() {
+func (c *KafkaConsumer) Listen() {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 
@@ -35,12 +37,12 @@ func (h *UpdateBalanceKafkaConsumer) Listen() {
 	for keepRunning {
 		select {
 		case sig := <-sigChan:
-			fmt.Printf("System signal caught: %v. Initiating shutdown...", sig)
+			fmt.Printf("System signal caught: %v. Initiating shutdown...\n", sig)
 			keepRunning = false
 
 		default:
 			// Poll for a single event/message with a 100ms timeout
-			ev := h.consumer.Poll(100)
+			ev := c.consumer.Poll(100)
 			if ev == nil {
 				continue
 			}
@@ -49,13 +51,13 @@ func (h *UpdateBalanceKafkaConsumer) Listen() {
 			switch e := ev.(type) {
 			case *ckafka.Message:
 				// Process the Kafka record payload
-				h.processMessage(e)
+				c.processMessage(e)
 
 			case ckafka.Error:
 				// Handle non-fatal background broker errors
-				fmt.Printf("Kafka communication error: %v (Code: %v)", e, e.Code())
+				fmt.Printf("Kafka communication error: %v (Code: %v)\n", e, e.Code())
 				if e.IsFatal() {
-					fmt.Printf("Fatal client error encountered. Terminating execution.")
+					fmt.Println("Fatal client error encountered. Terminating execution.")
 					keepRunning = false
 				}
 
@@ -68,19 +70,6 @@ func (h *UpdateBalanceKafkaConsumer) Listen() {
 	fmt.Println("Listener terminated safely.")
 }
 
-func (h *UpdateBalanceKafkaConsumer) processMessage(msg *ckafka.Message) {
-	fmt.Printf("\n [Message Received] \n"+
-		"   Topic:     %s\n"+
-		"   Partition: %d\n"+
-		"   Offset:    %s\n"+
-		"   Key:       %s\n"+
-		"   Value:     %s\n"+
-		"   Timestamp: %s\n",
-		*msg.TopicPartition.Topic,
-		msg.TopicPartition.Partition,
-		msg.TopicPartition.Offset.String(),
-		string(msg.Key),
-		string(msg.Value),
-		msg.Timestamp.Format(time.RFC3339),
-	)
+func (c *KafkaConsumer) processMessage(msg *ckafka.Message) {
+	c.eventHandler.Handle(string(msg.Value))
 }

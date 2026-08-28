@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/entity"
-	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/usecase/mocks"
+	"github.com.br/devfullcycle/fc-desafio-eda-balances/internal/gateway/mocks"
 )
 
 func TestGetBalanceUseCase_Execute(t *testing.T) {
