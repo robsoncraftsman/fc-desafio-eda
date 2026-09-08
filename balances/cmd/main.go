@@ -22,8 +22,8 @@ func main() {
 	}
 	defer db.Close()
 
-	db.Exec("DROP TABLE IF EXISTS balances")
-	db.Exec("CREATE TABLE balances (account_id varchar(255), amount int, updated_at date)")
+	exec("DROP TABLE IF EXISTS balances", db)
+	exec("CREATE TABLE balances (account_id varchar(255), amount int, updated_at date)", db)
 
 	balanceDb := database.NewBalanceDB(db)
 
@@ -47,4 +47,11 @@ func main() {
 
 	fmt.Println("Balances Server is running")
 	webserver.Start()
+}
+
+func exec(sql string, db * sql.DB) {
+	_, err := db.Exec(sql)
+	if err != nil {
+		panic(err)
+	}
 }
